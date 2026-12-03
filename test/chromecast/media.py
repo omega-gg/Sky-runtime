@@ -83,6 +83,13 @@ def main():
     video(d + '/test-444.mkv', 'ffv1', 1280, 720, 25, 250, gradient(1280, 720, 6),
           format='yuv444p')
 
+    # NOTE: H264 1440p60, beyond what Room TV decodes (the fallback), and H264 High 4:4:4 1080p25,
+    #       never copied and decoded in software (the upload path), 60 s each.
+    video(d + '/test-1440p60.mp4', 'libx264', 2560, 1440, 60, 3600, gradient(2560, 1440, 8),
+          {'preset': 'veryfast', 'crf': '20', 'profile': 'high'})
+    video(d + '/test-h264-444.mp4', 'libx264', 1920, 1080, 25, 1500, gradient(1920, 1080, 8),
+          {'preset': 'veryfast', 'crf': '20', 'profile': 'high444'}, format='yuv444p')
+
     # NOTE: H264 and ADTS AAC in MPEG-TS, as HLS and YouTube live.
     out = av.open(d + '/test-adts.ts', 'w', format='mpegts')
     stream = out.add_stream('libx264', rate=25)
