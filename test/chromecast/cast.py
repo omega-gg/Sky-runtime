@@ -89,7 +89,7 @@ def main():
     elif command == 'media':
         for status in transport(sock)[1]:
             print(status.get('playerState'), round(status.get('currentTime', 0), 1),
-                  status.get('videoInfo'))
+                  status.get('videoInfo'), status.get('volume'))
     elif command == 'stop':
         id, status = transport(sock)
         if not status: sys.exit('no media session')

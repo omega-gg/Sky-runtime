@@ -45,6 +45,9 @@ Item
     {
         player = ui;
 
+        // NOTE: The player may start at 0, which mutes the device.
+        player.volume = 0.5;
+
         if (hasOption("local"))
         {
             start();
