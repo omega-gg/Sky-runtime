@@ -1,0 +1,273 @@
+// sky-player 3.1.3-0
+//=================================================================================================
+/*
+    Copyright (C) 2015-2026 Sky kit authors. <http://omega.gg/Sky>
+
+    Author: Benjamin Arnaud. <http://bunjee.me> <bunjee@omega.gg>
+
+    This file is part of the Sky kit runtime.
+
+    - GNU Lesser General Public License Usage:
+    This file may be used under the terms of the GNU Lesser General Public License version 3 as
+    published by the Free Software Foundation and appearing in the LICENSE.md file included in the
+    packaging of this file. Please review the following information to ensure the GNU Lesser
+    General Public License requirements will be met: https://www.gnu.org/licenses/lgpl.html.
+
+    - Private License Usage:
+    Sky kit licensees holding valid private licenses may use this file in accordance with the
+    private license agreement provided with the Software or, alternatively, in accordance with the
+    terms contained in written agreement between you and Sky kit authors. For further information
+    contact us at contact@omega.gg.
+*/
+//=================================================================================================
+
+// NOTE: Chromecast test, each event is logged with a CAST prefix (see Sky/doc/chromecast.md).
+//       sky sky-cast.sky <video> [device=<name>] [local] [switch=<ms>] [subtitle=<file>]
+//                                [quality=360] [pause=<ms>] [scanstop]
+Item
+{
+    //---------------------------------------------------------------------------------------------
+    // Properties
+    //---------------------------------------------------------------------------------------------
+
+    property variant player: null
+
+    property bool started: false
+
+    property int lastTime: -1
+
+    //---------------------------------------------------------------------------------------------
+    // Events
+    //---------------------------------------------------------------------------------------------
+
+    function onCreate(ui)
+    {
+        player = ui;
+
+        if (hasOption("local"))
+        {
+            start();
+
+            return;
+        }
+
+        player.scanOutput = true;
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Connections
+    //---------------------------------------------------------------------------------------------
+
+    Connections
+    {
+        target: player
+
+        function onCountOutputsChanged() { applyOutput() }
+
+        function onStateChanged    () { log("playing "   + player.isPlaying)  }
+        function onStateLoadChanged() { log("stateLoad " + player.stateLoad)  }
+        function onEndedChanged    () { log("ended")                          }
+        function onDurationChanged () { log("duration "  + player.duration)   }
+
+        function onCurrentTimeChanged()
+        {
+            var time = player.currentTime;
+
+            if (Math.abs(time - lastTime) < 1000) return;
+
+            lastTime = time;
+
+            log("time " + time);
+        }
+    }
+
+    Connections
+    {
+        target: (player) ? player.backend : null
+
+        function onError(message) { log("error " + message) }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Timers
+    //---------------------------------------------------------------------------------------------
+
+    // NOTE: The frame the TV shows, as a QR code scan asks for it.
+    Timer
+    {
+        interval: 3000
+
+        repeat: true
+
+        running: (player && player.isPlaying
+                  &&
+                  player.outputType == AbstractBackend.OutputChromecast)
+
+        onTriggered:
+        {
+            log("peek at " + player.currentTime);
+
+            player.getFrameGray();
+            player.getFrame    ();
+        }
+    }
+
+    Timer
+    {
+        id: timerSwitch
+
+        interval: Number(getOption("switch"))
+
+        onTriggered:
+        {
+            log("switch to the device at " + player.currentTime);
+
+            player.currentOutput = getDevice();
+
+            if (hasOption("scanstop")) player.scanOutput = false;
+
+            timerBack.start();
+        }
+    }
+
+    Timer
+    {
+        id: timerBack
+
+        interval: 14000
+
+        onTriggered:
+        {
+            log("switch back at " + player.currentTime);
+
+            player.currentOutput = 0;
+        }
+    }
+
+    Timer
+    {
+        id: timerPause
+
+        interval: Number(getOption("pause"))
+
+        onTriggered:
+        {
+            log("play after the pause at " + player.currentTime);
+
+            player.play();
+        }
+    }
+
+    Timer
+    {
+        id: timerApply
+
+        interval: 15000
+
+        onTriggered:
+        {
+            var subtitle = getOption("subtitle");
+
+            if (subtitle)
+            {
+                log("subtitle at " + player.currentTime);
+
+                player.subtitle = "file:///" + subtitle;
+            }
+
+            if (getOption("quality") == "360")
+            {
+                log("quality 360 at " + player.currentTime);
+
+                player.quality = AbstractBackend.Quality360;
+            }
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Functions
+    //---------------------------------------------------------------------------------------------
+
+    function applyOutput()
+    {
+        if (started) return;
+
+        var index = getDevice();
+
+        if (index == -1) return;
+
+        // NOTE: The switch test starts locally.
+        if (hasOption("switch"))
+        {
+            player.currentOutput = 0;
+
+            timerSwitch.start();
+        }
+        else if (hasOption("scanstop")) player.scanOutput = false;
+
+        start();
+    }
+
+    function start()
+    {
+        started = true;
+
+        log("start on output " + player.currentOutput);
+
+        player.source = "file:///" + core.arguments[0];
+
+        player.play();
+
+        if (hasOption("pause"))
+        {
+            player.pause();
+
+            timerPause.start();
+        }
+
+        timerApply.start();
+    }
+
+    //---------------------------------------------------------------------------------------------
+
+    // NOTE: An output tells its name once selected, nothing plays yet.
+    function getDevice()
+    {
+        var name = getOption("device") || "Room TV";
+
+        for (var i = 1; i < player.countOutputs; i++)
+        {
+            player.currentOutput = i;
+
+            if (player.outputName == name) return i;
+        }
+
+        player.currentOutput = 0;
+
+        return -1;
+    }
+
+    function hasOption(name)
+    {
+        return (core.arguments.indexOf(name) != -1 || getOption(name) != "");
+    }
+
+    function getOption(name)
+    {
+        var start = name + "=";
+
+        for (var i = 1; i < core.arguments.length; i++)
+        {
+            var argument = core.arguments[i];
+
+            if (argument.indexOf(start) == 0) return argument.substring(start.length);
+        }
+
+        return "";
+    }
+
+    function log(text)
+    {
+        console.debug("CAST " + text);
+    }
+}
