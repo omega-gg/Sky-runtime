@@ -79,6 +79,10 @@ def main():
     video(d + '/test-av1.mkv', 'libsvtav1', 1920, 1080, 30, 900, gradient(1920, 1080, 8),
           {'preset': '10'})
 
+    # NOTE: FFV1 4:4:4 10 s, decoded in software: its frames go to the encoder in memory.
+    video(d + '/test-444.mkv', 'ffv1', 1280, 720, 25, 250, gradient(1280, 720, 6),
+          format='yuv444p')
+
     # NOTE: H264 and ADTS AAC in MPEG-TS, as HLS and YouTube live.
     out = av.open(d + '/test-adts.ts', 'w', format='mpegts')
     stream = out.add_stream('libx264', rate=25)
