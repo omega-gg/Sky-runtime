@@ -50,13 +50,24 @@ def payload(data):
         i += n
 
 
+def receive(sock, size):
+    data = b''
+    while len(data) < size:
+        chunk = sock.recv(size - len(data))
+        if not chunk: sys.exit('connection closed')
+        data += chunk
+    return data
+
+
 def read(sock, kind):
     while True:
-        size = struct.unpack('>I', sock.recv(4))[0]
-        data = b''
-        while len(data) < size: data += sock.recv(size - len(data))
-        text = payload(data)
+        text = payload(receive(sock, struct.unpack('>I', receive(sock, 4))[0]))
         if text and kind in text: return json.loads(text)
+
+
+def applications(sock):
+    sock.sendall(message(RECEIVER, {'type': 'GET_STATUS', 'requestId': 1}))
+    return read(sock, 'RECEIVER_STATUS')['status'].get('applications', [])
 
 
 def connect(address):
@@ -69,10 +80,9 @@ def connect(address):
 
 
 def transport(sock):
-    sock.sendall(message(RECEIVER, {'type': 'GET_STATUS', 'requestId': 1}))
-    applications = read(sock, 'RECEIVER_STATUS')['status'].get('applications', [])
-    if not applications: sys.exit('no application')
-    id = applications[0]['transportId'].encode()
+    running = applications(sock)
+    if not running: sys.exit('no application')
+    id = running[0]['transportId'].encode()
     sock.sendall(message(CONNECTION, {'type': 'CONNECT'}, id))
     sock.sendall(message(MEDIA, {'type': 'GET_STATUS', 'requestId': 2}, id))
     return id, read(sock, 'MEDIA_STATUS')['status']
@@ -83,9 +93,7 @@ def main():
     sock = connect(sys.argv[1])
     command = sys.argv[2]
     if command == 'status':
-        sock.sendall(message(RECEIVER, {'type': 'GET_STATUS', 'requestId': 1}))
-        applications = read(sock, 'RECEIVER_STATUS')['status'].get('applications', [])
-        print([(a['displayName'], a.get('isIdleScreen')) for a in applications] or 'none')
+        print([(a['displayName'], a.get('isIdleScreen')) for a in applications(sock)] or 'none')
     elif command == 'media':
         for status in transport(sock)[1]:
             print(status.get('playerState'), round(status.get('currentTime', 0), 1),

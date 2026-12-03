@@ -35,6 +35,8 @@ Item
 
     property bool started: false
 
+    property int device: -1
+
     property int lastTime: -1
 
     //---------------------------------------------------------------------------------------------
@@ -126,7 +128,7 @@ Item
         {
             log("switch to the device at " + player.currentTime);
 
-            player.currentOutput = getDevice();
+            player.currentOutput = device;
 
             if (hasOption("scanstop")) player.scanOutput = false;
 
@@ -196,9 +198,12 @@ Item
     {
         if (started) return;
 
-        var index = getDevice();
+        device = getDevice();
 
-        if (index == -1) return;
+        if (device == -1) return;
+
+        // NOTE: Removing the outputs when the scan stops calls this again.
+        started = true;
 
         // NOTE: The switch test starts locally.
         if (hasOption("switch"))
@@ -207,15 +212,15 @@ Item
 
             timerSwitch.start();
         }
-        else if (hasOption("scanstop")) player.scanOutput = false;
+        // NOTE: The scan stops once the output is added, WBackendManager crashes when an output
+        //       goes while it's added.
+        else if (hasOption("scanstop")) Qt.callLater(function() { player.scanOutput = false });
 
         start();
     }
 
     function start()
     {
-        started = true;
-
         log("start on output " + player.currentOutput);
 
         player.source = getSource(core.arguments[0]);
@@ -260,7 +265,7 @@ Item
             text = core.path + "/chromecast/media/" + text;
         }
 
-        return "file:///" + text;
+        return controllerFile.fileUrl(text);
     }
 
     function hasOption(name)

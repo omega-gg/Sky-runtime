@@ -15,16 +15,26 @@ New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
 
 $bin = "$PSScriptRoot\..\..\bin"
 
-$arguments = @("`"$PSScriptRoot\..\sky-cast.sky`"", "`"$Video`"") + $Options
+$arguments = @("`"$PSScriptRoot\..\sky-cast.sky`"", "`"$Video`"") +
+             ($Options | ForEach-Object { "`"$_`"" })
 
 $p = Start-Process -FilePath "$bin\sky.exe" -ArgumentList $arguments -WorkingDirectory $bin `
                    -RedirectStandardOutput $Log -RedirectStandardError "$Log.err" -PassThru
 
+function Test-Running
+{
+    if ($p.HasExited) { "sky.exe exited, see $Log"; exit 1 }
+}
+
 Start-Sleep -Seconds $From
+
+Test-Running
 
 $p.Refresh(); $c0 = $p.TotalProcessorTime.TotalSeconds; $t0 = Get-Date
 
 Start-Sleep -Seconds ($To - $From)
+
+Test-Running
 
 $p.Refresh(); $c1 = $p.TotalProcessorTime.TotalSeconds; $t1 = Get-Date
 
