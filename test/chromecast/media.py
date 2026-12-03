@@ -1,6 +1,6 @@
 """Chromecast test media (see Sky/doc/chromecast.md), with PyAV, numpy, qrcode and Pillow.
 
-  python media.py <folder>
+  python media.py [folder]    the media folder next to this script by default
 """
 
 import av, fractions, numpy, os, qrcode, sys
@@ -46,8 +46,8 @@ def tone(stream, out, seconds, frequency, rate, layout, size):
 
 
 def main():
-    if len(sys.argv) < 2: sys.exit(__doc__)
-    d = sys.argv[1]
+    if len(sys.argv) > 1: d = sys.argv[1]
+    else:                 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'media')
     os.makedirs(d + '/hls', exist_ok=True)
 
     # NOTE: MPEG-2 1080p25, transcoded on every device. H264 High 1080p25, copied.

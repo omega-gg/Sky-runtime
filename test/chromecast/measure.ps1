@@ -1,12 +1,17 @@
 # Chromecast test with its cost (see Sky/doc/chromecast.md): runs sky-cast.sky, then gives the
 # CPU and memory of sky.exe between two times.
 #
-#   .\measure.ps1 -Video <file> -Log <file> [-Options local, ...] [-From 15] [-To 45]
+#   .\measure.ps1 -Video <file> [-Log <file>] [-Options local, ...] [-From 15] [-To 45]
+#
+# The log goes to the log folder next to this script by default.
 
-param([string]$Video, [string]$Log, [string[]]$Options = @(), [int]$From = 15, [int]$To = 45,
+param([string]$Video, [string]$Log = "$PSScriptRoot\log\measure.log", [string[]]$Options = @(),
+      [int]$From = 15, [int]$To = 45,
       [string]$Qt = "C:\Qt\6.10.1\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin")
 
 $env:PATH = "$Qt;" + $env:PATH
+
+New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
 
 $bin = "$PSScriptRoot\..\..\bin"
 

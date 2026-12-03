@@ -24,6 +24,7 @@
 // NOTE: Chromecast test, each event is logged with a CAST prefix (see Sky/doc/chromecast.md).
 //       sky sky-cast.sky <video> [device=<name>] [local] [switch=<ms>] [subtitle=<file>]
 //                                [quality=360] [pause=<ms>] [scanstop]
+//       A bare file name comes from chromecast/media, made by chromecast/media.py.
 Item
 {
     //---------------------------------------------------------------------------------------------
@@ -172,7 +173,7 @@ Item
             {
                 log("subtitle at " + player.currentTime);
 
-                player.subtitle = "file:///" + subtitle;
+                player.subtitle = getSource(subtitle);
             }
 
             if (getOption("quality") == "360")
@@ -214,7 +215,7 @@ Item
 
         log("start on output " + player.currentOutput);
 
-        player.source = "file:///" + core.arguments[0];
+        player.source = getSource(core.arguments[0]);
 
         player.play();
 
@@ -245,6 +246,18 @@ Item
         player.currentOutput = 0;
 
         return -1;
+    }
+
+    function getSource(text)
+    {
+        if (controllerNetwork.textIsUrl(text)) return text;
+
+        if (text.indexOf("/") == -1 && text.indexOf("\\") == -1)
+        {
+            text = core.path + "/chromecast/media/" + text;
+        }
+
+        return "file:///" + text;
     }
 
     function hasOption(name)
