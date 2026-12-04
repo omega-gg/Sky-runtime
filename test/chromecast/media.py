@@ -3,7 +3,7 @@
   python media.py [folder]    the media folder next to this script by default
 """
 
-import av, fractions, numpy, os, qrcode, sys
+import av, fractions, numpy, os, pathlib, qrcode, sys
 from PIL import Image, ImageDraw
 
 
@@ -154,8 +154,17 @@ def main():
                 file.write('%d\n%s --> %s\n%s %02d\n\n' % (i + 1, time(i * 1000),
                                                            time(i * 1000 + 900), label, i))
 
+    # NOTE: A 1080p image, served as is, and a hub looping the 5 s HEVC file. A hub on an MPEG-TS
+    #       file freezes the local player at its loop.
+    image = Image.new('RGB', (1920, 1080), (30, 90, 160))
+    ImageDraw.Draw(image).text((40, 40), 'SKY image', fill='white')
+    image.save(d + '/test-image.png')
+    open(d + '/test-hub.vbml', 'w').write(
+        '# vbml 1.0.6\n\ntype: hub\n\nsource: '
+        + pathlib.Path(d, 'test-hevc10.mkv').absolute().as_uri() + '\n')
+
     for name in sorted(os.listdir(d)):
-        if name.endswith(('.srt', '.m3u8')) or name == 'hls': continue
+        if name.endswith(('.srt', '.m3u8', '.png', '.vbml')) or name == 'hls': continue
         container = av.open(d + '/' + name)
         print(name, round(container.duration / 1e6, 1),
               [s.codec_context.name for s in container.streams])

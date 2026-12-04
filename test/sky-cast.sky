@@ -23,7 +23,7 @@
 
 // NOTE: Chromecast test, each event is logged with a CAST prefix (see Sky/doc/chromecast.md).
 //       sky sky-cast.sky <video> [device=<name>] [local] [switch=<ms>] [subtitle=<file>]
-//                                [quality=360] [pause=<ms>] [scanstop]
+//                                [quality=360] [pause=<ms>] [scanstop] [quit=<ms>]
 //       A bare file name comes from chromecast/media, made by chromecast/media.py.
 Item
 {
@@ -187,6 +187,21 @@ Item
 
                 player.quality = AbstractBackend.Quality360;
             }
+        }
+    }
+
+    Timer
+    {
+        interval: Number(getOption("quit"))
+
+        running: hasOption("quit")
+
+        onTriggered:
+        {
+            log("quit at " + player.currentTime);
+
+            // NOTE: Quitting deletes this timer, it can't happen in its own handler.
+            Qt.callLater(sk.quit);
         }
     }
 
