@@ -200,8 +200,7 @@ Item
         {
             log("quit at " + player.currentTime);
 
-            // NOTE: Quitting deletes this timer, it can't happen in its own handler.
-            Qt.callLater(sk.quit);
+            sk.quit();
         }
     }
 

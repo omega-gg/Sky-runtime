@@ -69,7 +69,7 @@ int main(int argc, char * argv[])
 
     int result = application->exec();
 
-    if (result == 0) result = core->code();
+    if (result == 0) result = ControllerCore::code();
 
     delete application;
 

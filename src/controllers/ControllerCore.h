@@ -408,8 +408,8 @@ public: // Properties
     QStringList arguments() const;
 #endif
 
-    int  code() const;
-    void setCode(int code);
+    static int code();
+    void       setCode(int code);
 
     QString source() const;
     void    setSource(const QString & source);
@@ -436,7 +436,7 @@ private: // Variables
 
     QStringList _arguments;
 
-    int _code;
+    static int _code;
 
     QString _source;
 

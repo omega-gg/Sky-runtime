@@ -385,10 +385,11 @@ public: // Variables
 // ControllerCore
 //=================================================================================================
 
+// NOTE: The code outlives the controller.
+/* static */ int ControllerCore::_code = 0;
+
 ControllerCore::ControllerCore() : WController()
 {
-    _code = 0;
-
     _online = NULL;
     _script = NULL;
 
@@ -2842,7 +2843,7 @@ QStringList ControllerCore::arguments() const
 
 #endif
 
-int ControllerCore::code() const
+/* static */ int ControllerCore::code()
 {
     return _code;
 }
