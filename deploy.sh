@@ -96,10 +96,12 @@ deployMacOS()
           imageformats \
           tls \
           multimedia \
+          webview \
           QtQuick \
           QtQuick3D \
           QtQml \
           QtMultimedia \
+          QtWebView \
     -name "*.dylib" | while read -r plugin; do
 
         case "$plugin" in
