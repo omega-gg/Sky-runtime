@@ -1,0 +1,157 @@
+// sky-player 3.1.3-0
+//=================================================================================================
+/*
+    Copyright (C) 2015-2026 Sky kit authors. <http://omega.gg/Sky>
+
+    Author: Benjamin Arnaud. <http://bunjee.me> <bunjee@omega.gg>
+
+    This file is part of the Sky kit runtime.
+
+    - GNU Lesser General Public License Usage:
+    This file may be used under the terms of the GNU Lesser General Public License version 3 as
+    published by the Free Software Foundation and appearing in the LICENSE.md file included in the
+    packaging of this file. Please review the following information to ensure the GNU Lesser
+    General Public License requirements will be met: https://www.gnu.org/licenses/lgpl.html.
+
+    - Private License Usage:
+    Sky kit licensees holding valid private licenses may use this file in accordance with the
+    private license agreement provided with the Software or, alternatively, in accordance with the
+    terms contained in written agreement between you and Sky kit authors. For further information
+    contact us at contact@omega.gg.
+*/
+//=================================================================================================
+
+// NOTE: Subtitle test, each step is logged with a SUB prefix (see Sky/doc/loader-web.md).
+//       sky sky-subtitle.sky <query> [label=<language>] [quit=<ms>]
+//       It searches OpenSubtitles, then loads the first subtitle and logs its first line.
+Item
+{
+    //---------------------------------------------------------------------------------------------
+    // Properties
+    //---------------------------------------------------------------------------------------------
+
+    property variant time: Date.now()
+
+    //---------------------------------------------------------------------------------------------
+    // Children
+    //---------------------------------------------------------------------------------------------
+
+    LibraryFolder
+    {
+        id: folder
+
+        onQueryCompleted:
+        {
+            log("search " + (Date.now() - time) + "ms count " + count);
+
+            for (var i = 0; i < Math.min(count, 5); i++)
+            {
+                log("item '" + itemTitle(i) + "' " + itemSource(i));
+            }
+
+            if (count == 0)
+            {
+                Qt.callLater(sk.quit);
+
+                return;
+            }
+
+            time = Date.now();
+
+            subtitle.source = itemSource(0);
+        }
+    }
+
+    BackendSubtitle
+    {
+        id: subtitle
+
+        onLoaded: function(ok)
+        {
+            log("subtitle " + (Date.now() - time) + "ms ok " + ok);
+
+            // NOTE: We look for the first line in the first ten minutes.
+            for (var i = 0; i < 600 && text == ""; i++)
+            {
+                currentTime = i * 1000;
+            }
+
+            log("text at " + currentTime + "ms '" + text + "'");
+
+            if (hasOption("quit") == false) Qt.callLater(sk.quit);
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Timers
+    //---------------------------------------------------------------------------------------------
+
+    // NOTE: The query waits for the backend index.
+    Timer
+    {
+        interval: 100
+
+        repeat: true
+
+        running: true
+
+        onTriggered:
+        {
+            if (controllerPlaylist.backendIdFromSource("https://www.opensubtitles.org") == "")
+            {
+                return;
+            }
+
+            stop();
+
+            var label = getOption("label") || "english";
+
+            time = Date.now();
+
+            folder.loadSource("vbml:run?backend=opensubtitles&method=subtitles&label=" + label
+                              + "&q=" + encodeURIComponent(core.arguments[0]));
+        }
+    }
+
+    Timer
+    {
+        interval: Number(getOption("quit"))
+
+        running: hasOption("quit")
+
+        onTriggered:
+        {
+            log("quit");
+
+            sk.quit();
+        }
+    }
+
+    //---------------------------------------------------------------------------------------------
+    // Functions
+    //---------------------------------------------------------------------------------------------
+
+    function hasOption(name)
+    {
+        return (core.arguments.indexOf(name) != -1 || getOption(name) != "");
+    }
+
+    function getOption(name)
+    {
+        var start = name + "=";
+
+        for (var i = 1; i < core.arguments.length; i++)
+        {
+            var argument = core.arguments[i];
+
+            if (argument.indexOf(start) == 0) return argument.substring(start.length);
+        }
+
+        return "";
+    }
+
+    function log(text)
+    {
+        console.debug("SUB " + text);
+    }
+}
