@@ -67,7 +67,7 @@
 #include <WLoaderNetwork>
 #include <WLoaderVbml>
 #include <WLoaderBarcode>
-//#include <WLoaderWeb>
+#include <WLoaderWeb>
 #include <WLoaderTorrent>
 #include <WLoaderSuggest>
 #include <WLoaderRecent>
@@ -763,6 +763,13 @@ ControllerCore::ControllerCore() : WController()
     // LoaderBarcode
 
     wControllerPlaylist->registerLoader(WBackendNetQuery::TypeImage, new WLoaderBarcode(this));
+
+#ifndef SK_NO_LOADERWEB
+    //---------------------------------------------------------------------------------------------
+    // LoaderWeb
+
+    wControllerPlaylist->registerLoader(WBackendNetQuery::TypeWeb, new WLoaderWeb(this));
+#endif
 
 #ifndef SK_NO_TORRENT
     //---------------------------------------------------------------------------------------------

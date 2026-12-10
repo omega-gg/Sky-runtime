@@ -308,6 +308,7 @@ if [ $qt != "qt4" ]; then
     else
         mkdir -p $deploy/tls
         mkdir -p $deploy/multimedia
+        mkdir -p $deploy/webview
 
         mkdir -p $deploy/QtQml/WorkerScript
         mkdir -p $deploy/QtQuick3D
@@ -376,6 +377,7 @@ if [ $os = "windows" ]; then
             cp "$path/$QtX"Core5Compat.dll $deploy
             cp "$path/$QtX"QmlMeta.dll     $deploy
             cp "$path/$QtX"ShaderTools.dll $deploy
+            cp "$path/$QtX"WebView*.dll    $deploy
         fi
 
         if [ -f "$path/$QtX"QmlModels.dll ]; then
@@ -398,6 +400,13 @@ if [ $os = "windows" ]; then
             cp "$path"/tls/qschannelbackend.dll $deploy/tls
 
             cp "$path"/multimedia/ffmpegmediaplugin.dll $deploy/multimedia
+
+            cp "$path"/webview/qtwebview_webview2.dll $deploy/webview
+
+            if [ $compiler = "mingw" ]; then
+
+                cp "$path"/WebView2Loader.dll $deploy
+            fi
         fi
 
         copyFolder "$path"/$QtQuick $deploy/$QtQuick "*.dll"
@@ -410,6 +419,7 @@ if [ $os = "windows" ]; then
 
             copyQml QtQml/WorkerScript dll
             copyQml QtQuick3D          dll
+            copyQml QtWebView          dll
         fi
     fi
 
@@ -443,6 +453,7 @@ elif [ $1 = "macOS" ]; then
             cp "$path"/QtCore5Compat.dylib $deploy
             cp "$path"/QtQmlMeta.dylib     $deploy
             cp "$path"/QtShaderTools.dylib $deploy
+            cp "$path"/QtWebView*.dylib    $deploy
         fi
 
         if [ -f "$path"/QtQmlModels.dylib ]; then
@@ -465,6 +476,8 @@ elif [ $1 = "macOS" ]; then
             cp "$path"/tls/libqsecuretransportbackend.dylib $deploy/tls
 
             cp "$path"/multimedia/libffmpegmediaplugin.dylib $deploy/multimedia
+
+            cp "$path"/webview/libqtwebview_darwin.dylib $deploy/webview
         fi
 
         copyFolder "$path"/$QtQuick $deploy/$QtQuick "*.dylib"
@@ -480,6 +493,7 @@ elif [ $1 = "macOS" ]; then
 
             copyQml QtQml/WorkerScript dylib
             copyQml QtQuick3D          dylib
+            copyQml QtWebView          dylib
         fi
     fi
 
@@ -547,6 +561,13 @@ elif [ $1 = "linux" ]; then
             cp "$path/lib$QtX"Core5Compat.so.$qx $deploy
             cp "$path/lib$QtX"QmlMeta.so.$qx     $deploy
             cp "$path/lib$QtX"ShaderTools.so.$qx $deploy
+            cp "$path/lib$QtX"Positioning.so.$qx $deploy
+            cp "$path/lib$QtX"Web*.so.$qx        $deploy
+
+            # NOTE: Required for the webview.
+            cp -r "$path"/resources $deploy
+
+            cp "$path"/QtWebEngineProcess* $deploy
         fi
 
         if [ -f "$path/lib$QtX"QmlModels.so.$qx ]; then
@@ -572,6 +593,8 @@ elif [ $1 = "linux" ]; then
             cp "$path"/tls/libqopensslbackend.so $deploy/tls
 
             cp "$path"/multimedia/libffmpegmediaplugin.so $deploy/multimedia
+
+            cp "$path"/webview/libqtwebview_webengine.so $deploy/webview
         fi
 
         cp "$path"/xcbglintegrations/libqxcb-egl-integration.so $deploy/xcbglintegrations
@@ -587,6 +610,9 @@ elif [ $1 = "linux" ]; then
 
             copyQml QtQml/WorkerScript so
             copyQml QtQuick3D          so
+            copyQml QtWebView          so
+            copyQml QtWebEngine        so
+            copyQml QtWebChannel       so
         fi
     fi
 fi
