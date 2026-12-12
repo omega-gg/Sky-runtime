@@ -7,7 +7,7 @@
 
 param([Parameter(Mandatory)][string]$Video, [string]$Log = "$PSScriptRoot\log\measure.log",
       [string[]]$Options = @(), [int]$From = 15, [int]$To = 45,
-      [string]$Qt = "C:\Qt\6.10.1\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin")
+      [string]$Qt = "C:\Qt\6.12.1\mingw_64\bin;C:\Qt\Tools\mingw1510_64\bin")
 
 $env:PATH = "$Qt;" + $env:PATH
 
