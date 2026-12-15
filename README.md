@@ -32,8 +32,9 @@ applications. These underlying scripts can be run independently from the UI.
 
     Where <script> is a .sky script or a .skz archive.
 
-    --help    Print the help
-    --cli     Run the script headless
+    --help           Print the help
+    --cli            Run the script headless
+    --index=<url>    Load the backends from this custom index
 
     The options after <script> are its own, it reads them as core.arguments.
 

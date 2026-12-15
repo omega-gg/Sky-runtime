@@ -436,6 +436,8 @@ private: // Variables
 
     QStringList _arguments;
 
+    QString _urlIndex;
+
     static int _code;
 
     QString _source;
