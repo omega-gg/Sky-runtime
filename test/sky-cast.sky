@@ -21,7 +21,7 @@
 */
 //=================================================================================================
 
-// NOTE: Chromecast test, each event is logged with a CAST prefix (see Sky/doc/chromecast.md).
+// NOTE: Chromecast test, each event is logged with a CAST prefix (see Sky/doc/plan/chromecast.md).
 //       sky sky-cast.sky <video> [device=<name>] [local] [switch=<ms>] [subtitle=<file>]
 //                                [quality=360] [pause=<ms>] [scanstop] [quit=<ms>]
 //       A bare file name comes from chromecast/media, made by chromecast/media.py.

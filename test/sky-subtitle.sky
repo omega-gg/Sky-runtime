@@ -21,7 +21,7 @@
 */
 //=================================================================================================
 
-// NOTE: Subtitle test, each step is logged with a SUB prefix (see Sky/doc/loader-web.md).
+// NOTE: Subtitle test, each step is logged with a SUB prefix (see Sky/doc/plan/loader-web.md).
 //       sky sky-subtitle.sky <query> [label=<language>] [quit=<ms>]
 //       It searches OpenSubtitles, then loads the first subtitle and logs its first line.
 Item
