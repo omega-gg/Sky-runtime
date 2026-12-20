@@ -479,6 +479,10 @@ elif [ $1 = "macOS" ]; then
 
             cp "$path"/multimedia/libffmpegmediaplugin.dylib $deploy/multimedia
 
+            # Qt FFmpeg
+            cp "$path"/libav*.dylib $deploy
+            cp "$path"/libsw*.dylib $deploy
+
             cp "$path"/webview/libqtwebview_darwin.dylib $deploy/webview
         fi
 
