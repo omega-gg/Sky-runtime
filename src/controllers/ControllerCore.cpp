@@ -1049,12 +1049,6 @@ ControllerCore::ControllerCore() : WController()
 
     path = _pathSkz + '/';
 
-    //QStringList defines = WControllerFile::qmlDefines();
-
-//#ifdef SK_DEPLOY
-//    defines.append("DEPLOY");
-//#endif
-
     updateDefines();
 
     generateQml(run, path, "run", log);
@@ -2396,7 +2390,35 @@ void ControllerCore::updateDefines()
 
     registerTypes();
 
-    _defines = WControllerFile::qmlDefines();
+#ifdef QT_4
+    _defines.append("QT_4");
+    _defines.append("QT_OLD");
+#elif defined(QT_5)
+    _defines.append("QT_5");
+    _defines.append("QT_OLD");
+    _defines.append("QT_NEW");
+#else
+    _defines.append("QT_6");
+    _defines.append("QT_NEW");
+#endif
+
+#ifdef Q_OS_WIN
+    _defines.append("DESKTOP");
+    _defines.append("WINDOWS");
+#elif defined(Q_OS_MACOS)
+    _defines.append("DESKTOP");
+    _defines.append("MAC");
+#elif defined(Q_OS_IOS)
+    _defines.append("MOBILE");
+    _defines.append("IOS");
+    _defines.append("NO_TORRENT");
+#elif defined(Q_OS_ANDROID)
+    _defines.append("MOBILE");
+    _defines.append("ANDROID");
+#else
+    _defines.append("DESKTOP");
+    _defines.append("LINUX");
+#endif
 
 #ifdef SK_DEPLOY
     _defines.append("DEPLOY");
