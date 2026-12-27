@@ -331,6 +331,7 @@ OTHER_FILES += environment.sh \
                LICENSE.md \
                AUTHORS.md \
                .azure-pipelines.yml \
+               .github/workflows/build.yml \
                .appveyor.yml \
                content/generate.sh \
                content/icons.sh \
