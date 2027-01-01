@@ -46,6 +46,18 @@ height over 300 ms each second; the GUI frames of each animation are counted (Qt
   swaps/s, holds 2 and 3 only (the render thread request had a few 4s), 27 to 33% of 3:2 pairs
   broken, arrival sd 8.35 ms, CPU within noise.
 
+## Git bash without the login (2027-01-01)
+
+On Windows a script took about 0.9 s to start, and 0.2 s once the login is skipped (`bash -c`
+instead of `bash -lc`, same laptop). The login reads `/etc/profile`, which starts about 25
+processes, and a process is slow to start with Git bash.
+
+- **What the scripts lose:** the login sets the PATH, which Sky does itself from `setPathBash`.
+  It also sets `LANG`, `TMPDIR`, `MSYSTEM` and `SSH_ASKPASS`, and reads `~/.bash_profile`: a
+  script that needs one of them sets it itself.
+- **Only our Git bash:** `loginEnabled` stays true by default in Sky and on macOS and Linux,
+  where the login gives bash the PATH of the user.
+
 ## Pacing test
 
 - `instrument.py` adds a timing log to a copy of `WDeclarativePlayer.cpp`: `SK_PACE_LOG=<file>`
