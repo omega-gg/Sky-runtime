@@ -821,6 +821,9 @@ ControllerCore::ControllerCore() : WController()
     path = WControllerFile::applicationPath("git/usr/bin/bash.exe");
 
     _bash->setPathBash(path);
+
+    // NOTE windows: Our Git bash starts about 25 processes for the login so we skip it.
+    _bash->setLoginEnabled(false);
 #endif
 
     //---------------------------------------------------------------------------------------------
@@ -830,6 +833,8 @@ ControllerCore::ControllerCore() : WController()
 
 #ifdef Q_OS_WIN
     _manager->setPathBash(path);
+
+    _manager->setLoginEnabled(false);
 #endif
 
     connect(_manager, SIGNAL(finished    (const WBashManagerResult &)),
